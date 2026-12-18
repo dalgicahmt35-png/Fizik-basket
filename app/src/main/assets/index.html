@@ -63,6 +63,31 @@ ctx.fillStyle='#fff';ctx.font='bold 13px system-ui';ctx.fillText('POTA',hoopX+10
 const px=x=>sx+(x/q.x)*(hoopX-sx),py=y=>ground-y*scale;
 ctx.fillStyle='#24395c';ctx.beginPath();ctx.arc(sx,ground-66,17,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ffce59';ctx.fillRect(sx-15,ground-50,30,47);ctx.strokeStyle='#24395c';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(sx-8,ground-4);ctx.lineTo(sx-17,ground+10);ctx.moveTo(sx+8,ground-4);ctx.lineTo(sx+17,ground+10);ctx.stroke();ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(sx-13,ground-40);ctx.lineTo(sx-27,ground-19);ctx.moveTo(sx+13,ground-40);ctx.lineTo(sx+26,ground-20);ctx.stroke();
 ctx.fillStyle='#fff';ctx.font='12px system-ui';ctx.fillText('ŞUTÖR',sx-24,ground+28);
+
+// HESAP ÖNCESİ ÖLÇÜ VE VEKTÖR GÖSTERİMLERİ
+function arrow(x1,y1,x2,y2,color,label,ox=0,oy=0){
+ ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=2.2;
+ const ang=Math.atan2(y2-y1,x2-x1),head=8;
+ ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-head*Math.cos(ang-.48),y2-head*Math.sin(ang-.48));ctx.lineTo(x2-head*Math.cos(ang+.48),y2-head*Math.sin(ang+.48));ctx.closePath();ctx.fill();
+ if(label){ctx.font='bold 12px system-ui';ctx.fillText(label,(x1+x2)/2+ox,(y1+y2)/2+oy)}
+}
+const launchY=ground-q.h*scale,hoopGroundY=ground-q.hoop*scale;
+ctx.save();ctx.setLineDash([4,4]);ctx.strokeStyle='#ffffffa8';ctx.lineWidth=1;
+ctx.beginPath();ctx.moveTo(sx,launchY);ctx.lineTo(sx,ground);ctx.moveTo(hoopX,hoopGroundY);ctx.lineTo(hoopX,ground);ctx.stroke();ctx.restore();
+arrow(sx-34,ground,sx-34,launchY,'#fff2a6','h₀ '+q.h.toFixed(2)+' m',-4,-5);
+arrow(hoopX+57,ground,hoopX+57,hoopGroundY,'#fff2a6','H '+q.hoop.toFixed(2)+' m',8,0);
+arrow(sx,ground+44,hoopX,ground+44,'#b9f5ff','x = '+q.x.toFixed(2)+' m',0,17);
+// İlk konum, hız vektörü ve bileşenleri
+const bx=sx+15,by=launchY-5,vecLen=74,rad=q.angle*Math.PI/180;
+ctx.fillStyle='#ed792c';ctx.beginPath();ctx.arc(bx,by,10,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#5b2b16';ctx.lineWidth=2;ctx.stroke();
+arrow(bx,by,bx+vecLen*Math.cos(rad),by-vecLen*Math.sin(rad),'#ffe36e','v₀',8,-8);
+arrow(bx,by,bx+vecLen*.78,by,'#70f0ff','vₓ',0,14);
+arrow(bx+vecLen*.78,by,bx+vecLen*.78,by-vecLen*.62,'#70f0ff','vᵧ',8,0);
+ctx.strokeStyle='#fff';ctx.lineWidth=1.8;ctx.beginPath();ctx.arc(bx,by,28,-rad,0);ctx.stroke();
+ctx.fillStyle='#fff';ctx.font='bold 13px system-ui';ctx.fillText('α = '+q.angle+'°',bx+31,by-8);
+ctx.fillStyle='#17294a';ctx.font='bold 11px system-ui';ctx.fillText('Başlangıç noktası',sx-25,launchY-20);
+
 if(showTrail&&shot){ctx.strokeStyle='#fff5a8';ctx.lineWidth=3;ctx.setLineDash([7,6]);ctx.beginPath();let end=shot.t;for(let t=0;t<=end;t+=.025){let p=pos(t,shot.v,shot.a);let X=px(p.x),Y=py(p.y);if(t===0)ctx.moveTo(X,Y);else ctx.lineTo(X,Y)}ctx.stroke();ctx.setLineDash([])}
 if(shot){let p=pos(shot.t,shot.v,shot.a);let bx=px(p.x),by=py(p.y);ctx.fillStyle='#ed792c';ctx.beginPath();ctx.arc(bx,by,12,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#552d1b';ctx.lineWidth=2;ctx.beginPath();ctx.arc(bx,by,12,-1.2,1.2);ctx.moveTo(bx-12,by);ctx.lineTo(bx+12,by);ctx.stroke()}
 ctx.fillStyle='#17294a';ctx.font='bold 12px system-ui';ctx.fillText('Hesapla ve atışını yap!',w*.38,h*.13);
@@ -72,7 +97,7 @@ function showSolution(){
  let a=mode==='speed'?q.angle:target();
  if(!isFinite(v)||!isFinite(a)){ $('solution').textContent='Bu soru için gerçek bir çözüm bulunamadı. Yeni soru oluştur.';$('solution').classList.add('show');return; }
  const rad=a*Math.PI/180,cos=Math.cos(rad),tan=Math.tan(rad);
- const dy=q.hoop-q.h0;
+ const dy=q.hoop-q.h;
  let lines=[];
  lines.push('1) TEMEL ATIŞ FORMÜLÜ');
  lines.push('y = h₀ + x·tan(θ) − (g·x²)/(2·v²·cos²θ)');
