@@ -1,7 +1,9 @@
 const fs = require('fs');
 const vm = require('vm');
 const html = fs.readFileSync('app/src/main/assets/index.html', 'utf8');
-const scripts = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/gi)];
+const start = html.indexOf('<script>');
+const end = html.indexOf('</script>', start + 8);
+const scripts = start >= 0 && end >= 0 ? [[null, html.slice(start + 8, end)]] : [];
 if (scripts.length !== 1) throw new Error('Expected exactly one inline game script');
 new vm.Script(scripts[0][1], { filename: 'game-inline.js' });
 for (let i = 0; i < 250; i++) {
